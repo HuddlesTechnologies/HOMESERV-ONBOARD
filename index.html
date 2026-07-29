@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home Servant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- Brand panel -->
+      <aside class="brand">
+        <div class="logo-row">
+          <img
+            src="logo.svg"
+            alt="Home Servant Logo"
+            height="60px"
+            width="auto"
+          />
+        </div>
+
+        <div class="brand-mid">
+          <div class="brand-eyebrow">List your property</div>
+          <h1 class="brand-headline">
+            Express your individuality<br />at Home Servant
+          </h1>
+          <p class="brand-copy">
+            Tell us a little about yourself and the properties you'd like to
+            list. Our team will reach out to you once our platform is live.
+          </p>
+        </div>
+      </aside>
+
+      <!-- Form panel -->
+      <main class="form-side">
+        <div class="card" id="card">
+          <div class="card-head" id="form-top">
+            <h1>Owner onboarding</h1>
+            <p>
+              A quick form to get your properties listed with Home Servant. It only 
+              takes about three minutes.
+            </p>
+          </div>
+
+          <form id="onboardingForm" novalidate>
+            <fieldset>
+              <legend><span class="dot"></span>Personal details</legend>
+
+              <div class="grid-3">
+                <div class="field">
+                  <label for="firstName">First name</label>
+                  <input
+                    type="text"
+                    id="firstName"
+                    name="firstName"
+                    placeholder="Input your first name"
+                    required
+                  />
+                </div>
+                <div class="field">
+                  <label for="middleName"
+                    >Middle name <span class="optional">(optional)</span></label
+                  >
+                  <input
+                    type="text"
+                    id="middleName"
+                    name="middleName"
+                    placeholder="Input your middle name"
+                  />
+                </div>
+                <div class="field">
+                  <label for="lastName">Last name</label>
+                  <input
+                    type="text"
+                    id="lastName"
+                    name="lastName"
+                    placeholder="Input your last name"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="email">Email address</label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="nill@email.com"
+                    required
+                  />
+                </div>
+                <div class="field">
+                  <label for="phone">Phone number</label>
+                  <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="+234 800 000 0000"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="address">Home address</label>
+                <input
+                  type="text"
+                  id="address"
+                  name="address"
+                  placeholder="nill home address"
+                  required
+                />
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend><span class="dot"></span>Properties to list</legend>
+
+              <div class="field" style="margin-bottom: 0">
+                <label for="propertyCount">Number of properties</label>
+                <div class="stepper">
+                  <button
+                    type="button"
+                    id="decreaseBtn"
+                    aria-label="Decrease number of properties"
+                  >
+                    −
+                  </button>
+                  <input
+                    type="text"
+                    id="propertyCount"
+                    inputmode="numeric"
+                    value="1"
+                    readonly
+                  />
+                  <button
+                    type="button"
+                    id="increaseBtn"
+                    aria-label="Increase number of properties"
+                  >
+                    +
+                  </button>
+                  <span class="unit">propert<span id="unitWord">y</span></span>
+                </div>
+              </div>
+
+              <div class="properties-list" id="propertiesList"></div>
+            </fieldset>
+
+            <button type="submit" class="submit-btn">Submit application</button>
+            <p class="fine-print">
+              By submitting, you agree to be contacted by Home Servant about
+              your listing.
+            </p>
+          </form>
+        </div>
+
+        <div class="success" id="success">
+          <div class="success-icon">✓</div>
+          <h2>Application received</h2>
+          <p>
+           A member of the Home Servant team will reach out to you in due time.
+          </p>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const propertiesList = document.getElementById("propertiesList");
+      const countInput = document.getElementById("propertyCount");
+      const unitWord = document.getElementById("unitWord");
+      const decreaseBtn = document.getElementById("decreaseBtn");
+      const increaseBtn = document.getElementById("increaseBtn");
+      const MAX_PROPERTIES = 20;
+      let count = 1;
+
+      function renderRows() {
+        countInput.value = count;
+        unitWord.textContent = count === 1 ? "y" : "ies";
+        decreaseBtn.disabled = count <= 1;
+        increaseBtn.disabled = count >= MAX_PROPERTIES;
+
+        const existing =
+          propertiesList.querySelectorAll(".property-row").length;
+
+        if (count > existing) {
+          for (let i = existing + 1; i <= count; i++) {
+            const row = document.createElement("div");
+            row.className = "property-row";
+            row.innerHTML = `
+          <div class="property-badge">${i}</div>
+          <div class="field">
+            <label for="propAddress${i}">Property ${i} address</label>
+            <input type="text" id="propAddress${i}" name="propertyAddress${i}" placeholder="Full address of the property to list" required>
+          </div>
+        `;
+            propertiesList.appendChild(row);
+          }
+        } else if (count < existing) {
+          const rows = propertiesList.querySelectorAll(".property-row");
+          for (let i = existing; i > count; i--) {
+            rows[i - 1].remove();
+          }
+        }
+      }
+
+      decreaseBtn.addEventListener("click", () => {
+        if (count > 1) {
+          count--;
+          renderRows();
+        }
+      });
+
+      increaseBtn.addEventListener("click", () => {
+        if (count < MAX_PROPERTIES) {
+          count++;
+          renderRows();
+        }
+      });
+
+      renderRows();
+
+      document
+        .getElementById("onboardingForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (!this.checkValidity()) {
+            this.reportValidity();
+            return;
+          }
+          document.getElementById("card").classList.add("hide");
+          document.getElementById("success").classList.add("show");
+        });
+    </script>
+  </body>
+</html>
